@@ -3,7 +3,7 @@
 
 Writes the exact entry text to ``entry.txt`` inside ``OUTPUT_DIR``
 (default ``/output``), with no trailing newline. Deterministic:
-no randomness, no network, no timestamps.
+no randomness, no network, no timestamps, standard library only.
 """
 
 import os
@@ -23,7 +23,7 @@ def validate(text: str) -> str | None:
     if not text or text != text.strip():
         return "entry must be non-empty with no surrounding whitespace"
     if text[-1] not in ".!?":
-        return "entry must end with terminal punctuation"
+        return "entry must end with terminal punctuation (. ! or ?)"
     return None
 
 
@@ -34,9 +34,20 @@ def main() -> int:
         return 1
 
     output_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
+    if output_dir.exists() and not output_dir.is_dir():
+        print(
+            f"error: OUTPUT_DIR={output_dir} exists and is not a directory",
+            file=sys.stderr,
+        )
+        return 1
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(ENTRY, encoding="utf-8", newline="")
-    print(f"wrote {output_dir / 'entry.txt'} ({len(ENTRY)} chars)")
+    target = output_dir / "entry.txt"
+    # Atomic write: write to a temp file in the same directory, then rename,
+    # so readers never see a partially written entry.txt.
+    tmp = output_dir / ".entry.txt.tmp"
+    tmp.write_text(ENTRY, encoding="utf-8", newline="")
+    tmp.replace(target)
+    print(f"wrote {target} ({len(ENTRY)} chars)")
     return 0
 
 
