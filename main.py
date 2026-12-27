@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nine More Minutes Deal — one-line entry.
+"""Bad News From the Pillow Union — one-line entry.
 
 Writes the exact entry text to ``entry.txt`` inside ``OUTPUT_DIR``
 (default ``/output``), with no trailing newline. Deterministic:
@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-ENTRY = "Okay, deal: you give me nine more minutes and I'll skip the shower, breakfast, and my entire personality."
+ENTRY = "Bad news: my pillow unionized overnight, and the snooze button is now its shop steward."
 MAX_CHARS = 160
 
 
@@ -47,6 +47,9 @@ def main() -> int:
     tmp = output_dir / ".entry.txt.tmp"
     tmp.write_text(ENTRY, encoding="utf-8", newline="")
     tmp.replace(target)
+    # Explicit 0644: a restrictive umask (or mkstemp-style 0600 temp file)
+    # must not leave entry.txt unreadable to the grader.
+    os.chmod(target, 0o644)
     print(f"wrote {target} ({len(ENTRY)} chars)")
     return 0
 
