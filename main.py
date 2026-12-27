@@ -27,6 +27,8 @@ def validate(entry: str) -> None:
         raise ValueError("entry must not be empty")
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
+    if entry != entry.strip():
+        raise ValueError("entry must not have surrounding whitespace")
     if len(entry) > MAX_LENGTH:
         raise ValueError(
             f"entry is {len(entry)} characters; limit is {MAX_LENGTH}"
@@ -39,7 +41,16 @@ def main() -> int:
     """Validate the entry and write it to OUTPUT_DIR/entry.txt."""
     validate(ENTRY)
 
-    output_dir = os.environ.get("OUTPUT_DIR", "/output")
+    output_dir = os.environ.get("OUTPUT_DIR", "/output").strip()
+    if not output_dir:
+        print("error: OUTPUT_DIR is set but empty", file=sys.stderr)
+        return 2
+    if os.path.exists(output_dir) and not os.path.isdir(output_dir):
+        print(
+            f"error: OUTPUT_DIR {output_dir!r} exists and is not a directory",
+            file=sys.stderr,
+        )
+        return 2
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "entry.txt")
 
