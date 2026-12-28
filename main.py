@@ -23,6 +23,10 @@ def validate(text: str) -> None:
         raise ValueError(f"entry must be 1-160 characters, got {len(text)}")
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise ValueError("entry must not contain control characters")
     if text[-1] not in ".!?":
         raise ValueError("entry must end with terminal punctuation")
 
